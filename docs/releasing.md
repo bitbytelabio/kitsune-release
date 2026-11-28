@@ -29,14 +29,17 @@ Installed apps read `releases/latest/download/latest.json`. This is why every ot
 
 ```sh
 gh workflow run engine.yml -R bitbytelabio/kitsune-release \
-  -f engine=ginko -f version=158.0.8127.18 \
-  -f url=https://… -f sha256=… \
-  -f strip_prefix=ginko-158.0.8127.18-macos-arm64 \
-  -f executable=Chromium.app/Contents/MacOS/Chromium \
-  -f min_app=0.7.0 -f notes="What changed"
+  -f engine=ginko -f version=158.0.8127.37 \
+  -f url=https://pub-e57a7c60f6934eb09a6600bf2fc59cdc.r2.dev/ShardX-Mac-arm64.zip \
+  -f sha256=c4ba7456f6e2889a4efb3a5cb700d683af4e8ef8d6c2891e09c68dc3518e8271 \
+  -f strip_prefix=ShardX-Mac-arm64 \
+  -f executable=ShardX.app/Contents/MacOS/ShardX \
+  -f notes="ShardX (ShardBrowser) replaces Apostate"
 ```
 
-- **`version`:** for `ginko`, use the Chromium version. The agent reports it to sites as the Chrome version.
+- **`version`:** for `ginko`, use the Chrome version ShardBrowser reports for macOS (`desktop_chromium_versions.macOS` in its `runtime.json`). The agent reports it to sites as the Chrome version.
+- **Ginko is ShardX:** the agent ignores every ginko build whose `executable` is not `ShardX.app/Contents/MacOS/ShardX`, so the Apostate builds still in the list are never offered, and profiles on them move to the agent's built-in ShardX. ShardX's fingerprint templates are not in the list: the agent pins them itself (`SHARDX_FINGERPRINTS` in `crates/kitsune-agent/src/runtimes.rs`) and installs them with every ginko build.
+- **ShardBrowser's R2 URLs carry no version.** A re-upload changes the bytes behind the same URL, and the mirror refuses it against the old `sha256`. Re-pin both here and in `runtimes.rs`.
 - **`strip_prefix`:** the zip's single top-level directory, as named inside the zip.
 - **`executable`:** the path inside the install directory.
 - **Order:** the agent compares versions only as strings, so the list is ordered by run, newest first. The last build added for an engine counts as the newest. Running a version that is already listed again moves it back to the top.
@@ -84,6 +87,8 @@ There is no GPG key, on purpose. Nothing that downloads from here checks a GPG s
 To sign git tags, use your own key on your machine (`git tag -s`, GPG or SSH). That has nothing to do with CI.
 
 ## Not yet: ginko-core
+
+Ginko runs ShardBrowser's ShardX for now (see "An engine build"). What follows applies when Kitsune's own core replaces it.
 
 ginko-core is private, and its builds will come from a self-hosted machine rather than GitHub-hosted Actions. `engine.yml` only takes a public `https` URL, so a ginko build has to be reachable at one before it can be mirrored. That route is still to be decided. Two things to settle then:
 
